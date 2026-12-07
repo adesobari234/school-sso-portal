@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useNotification } from "@/components/NotificationProvider";
 
-export default function TambahGuruPage() {
+export default function TambahOrangTuaPage() {
   const router = useRouter();
   const { toast } = useNotification();
   const [isLoading, setIsLoading] = useState(false);
@@ -97,7 +97,7 @@ export default function TambahGuruPage() {
           </div>
           <div className="pt-4">
             <button type="submit" disabled={isLoading}
-              className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-70">
+              className="w-full rounded-lg bg-brand-600 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-70">
               {isLoading ? "Menyimpan..." : "Simpan Data Orang Tua"}
             </button>
           </div>

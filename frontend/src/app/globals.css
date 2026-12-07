@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -10,17 +11,74 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand-50: #f1f7f4;
+  --color-brand-100: #e2eee8;
+  --color-brand-200: #c5ddd2;
+  --color-brand-300: #a0c5b2;
+  --color-brand-400: #75a58f;
+  --color-brand-500: #47866c;
+  --color-brand-600: #123b32;
+  --color-brand-700: #0d3029;
+  --color-brand-800: #09251f;
+  --color-brand-900: #071d19;
+  --color-brand-950: #04130f;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+@keyframes login-brand-to-sidebar {
+  from {
+    width: var(--login-panel-start-width);
+  }
+  to {
+    width: var(--login-panel-end-width);
+  }
+}
+
+@keyframes login-brand-content-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+.login-page .login-brand-panel {
+  --login-panel-start-width: 100vw;
+  --login-panel-end-width: min(16rem, 80vw);
+}
+
+.login-transitioning .login-brand-panel {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 60;
+  min-height: 100vh;
+  animation: login-brand-to-sidebar 800ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.login-transitioning .login-brand-panel > :not([aria-hidden="true"]) {
+  animation: login-brand-content-fade 250ms ease 100ms forwards;
+}
+
+.login-transitioning .login-form-panel {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+@media (min-width: 1024px) {
+  .login-page .login-brand-panel {
+    --login-panel-start-width: 52.5vw;
+    --login-panel-end-width: 16rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-transitioning .login-brand-panel,
+  .login-transitioning .login-brand-panel > :not([aria-hidden="true"]),
+  .login-transitioning .login-form-panel {
+    animation-duration: 1ms;
+    transition-duration: 1ms;
+  }
 }

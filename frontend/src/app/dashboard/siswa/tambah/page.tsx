@@ -81,12 +81,12 @@ export default function TambahSiswaPage() {
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">NISN</label>
               <input type="text" name="nisn" required value={formData.nisn} onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500" />
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">Nama Lengkap</label>
               <input type="text" name="nama_lengkap" required value={formData.nama_lengkap} onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500" />
             </div>
           </div>
 
@@ -94,12 +94,12 @@ export default function TambahSiswaPage() {
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">Email Login</label>
               <input type="email" name="email" required value={formData.email} onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500" />
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">Password Login</label>
               <input type="password" name="password" required minLength={6} value={formData.password} onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500" />
             </div>
           </div>
 
@@ -107,18 +107,18 @@ export default function TambahSiswaPage() {
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">Tahun Angkatan</label>
               <input type="number" name="angkatan" required value={formData.angkatan} onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500" />
             </div>
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">ID Kamar (Opsional)</label>
               <input type="number" name="kamar_asrama_id" value={formData.kamar_asrama_id} onChange={handleChange}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500" />
             </div>
           </div>
 
           <div className="pt-4">
             <button type="submit" disabled={isLoading}
-              className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-70">
+              className="w-full rounded-lg bg-brand-600 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700 disabled:opacity-70">
               {isLoading ? "Menyimpan..." : "Simpan Data Siswa"}
             </button>
           </div>

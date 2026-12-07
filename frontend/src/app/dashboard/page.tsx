@@ -41,12 +41,13 @@ export default function DashboardPage() {
   const roles: string[] = data?.user?.roles || [];
   const isAdmin = roles.includes("Admin");
   const isGuru = roles.includes("Guru");
+  const isKepalaSekolah = roles.includes("Kepala Sekolah");
   const isSiswa = roles.includes("Siswa");
   const isOrangTua = roles.includes("Orang Tua");
   const isMusyrif = Boolean(data?.is_musyrif);
 
   // Syarat akses aplikasi Mutaba'ah:
-  const canAccessMutabaah = isAdmin || isSiswa || isOrangTua || (isGuru && isMusyrif);
+  const canAccessMutabaah = isAdmin || isKepalaSekolah || isSiswa || isOrangTua || (isGuru && isMusyrif);
 
   return (
     <div className="space-y-6">
@@ -65,7 +66,7 @@ export default function DashboardPage() {
             {roles.map((role) => (
               <span
                 key={role}
-                className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 border border-blue-200"
+                className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 border border-brand-200"
               >
                 {role}
               </span>
@@ -73,7 +74,7 @@ export default function DashboardPage() {
           </div>
         </div>
         {data?.periode_aktif && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
             TA {data.periode_aktif.tahun_ajaran} &bull; Semester {data.periode_aktif.semester}
           </span>
         )}
@@ -87,19 +88,19 @@ export default function DashboardPage() {
           {canAccessMutabaah && (
             <Link
               href="/mutabaah"
-              className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-400 hover:shadow-md"
+              className="group rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand-400 hover:shadow-md"
             >
               <div className="flex items-center justify-between">
-                <span className="rounded-lg bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                <span className="rounded-lg bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
                   Aktif
                 </span>
-                <span className="text-xs text-slate-400 group-hover:text-emerald-600">Buka Sistem &rarr;</span>
+                <span className="text-xs text-slate-400 group-hover:text-brand-600">Buka Sistem &rarr;</span>
               </div>
-              <h3 className="mt-3 text-lg font-bold text-slate-800 group-hover:text-emerald-700">
+              <h3 className="mt-3 text-lg font-bold text-slate-800 group-hover:text-brand-700">
                 Sistem Mutaba&apos;ah Santri
               </h3>
               <p className="mt-1 text-xs text-slate-500">
-                {isAdmin || isGuru
+                {isAdmin || isGuru || isKepalaSekolah
                   ? "Pencatatan ibadah & kedisiplinan harian, rekap bulanan, dan evaluasi rapor Wali Bina."
                   : "Pantau capaian ibadah harian, persentase pekanan (>90%), dan rekap semester."}
               </p>
@@ -121,7 +122,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Kartu 3: Manajemen Asrama (Tahap Berikutnya) */}
-          {(isAdmin || isGuru) && (
+          {(isAdmin || isGuru || isKepalaSekolah) && (
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-5 opacity-80">
               <div className="flex items-center justify-between">
                 <span className="rounded-lg bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">
@@ -143,7 +144,7 @@ export default function DashboardPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Total Siswa Aktif</p>
             <p className="mt-2 text-3xl font-bold text-slate-800">{data.stats.total_siswa}</p>
-            <Link href="/dashboard/siswa" className="mt-4 inline-block text-sm font-medium text-blue-600 hover:underline">
+            <Link href="/dashboard/siswa" className="mt-4 inline-block text-sm font-medium text-brand-600 hover:underline">
               Kelola Data Siswa &rarr;
             </Link>
           </div>
@@ -151,7 +152,7 @@ export default function DashboardPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Total Guru / Pengajar</p>
             <p className="mt-2 text-3xl font-bold text-slate-800">{data.stats.total_guru}</p>
-            <Link href="/dashboard/guru" className="mt-4 inline-block text-sm font-medium text-blue-600 hover:underline">
+            <Link href="/dashboard/guru" className="mt-4 inline-block text-sm font-medium text-brand-600 hover:underline">
               Kelola Data Guru &rarr;
             </Link>
           </div>
@@ -159,15 +160,38 @@ export default function DashboardPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Total Orang Tua / Wali</p>
             <p className="mt-2 text-3xl font-bold text-slate-800">{data.stats.total_orang_tua}</p>
-            <Link href="/dashboard/orangtua" className="mt-4 inline-block text-sm font-medium text-blue-600 hover:underline">
+            <Link href="/dashboard/orangtua" className="mt-4 inline-block text-sm font-medium text-brand-600 hover:underline">
               Kelola Orang Tua &rarr;
             </Link>
           </div>
         </div>
       )}
 
+      {/* TAMPILAN 1B: KEPALA SEKOLAH (NON-ADMIN) */}
+      {isKepalaSekolah && !isAdmin && data?.stats && (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">Total Siswa Aktif</p>
+            <p className="mt-2 text-3xl font-bold text-slate-800">{data.stats.total_siswa}</p>
+            <Link href="/mutabaah" className="mt-4 inline-block text-sm font-medium text-brand-600 hover:underline">
+              Monitoring Mutaba&apos;ah &rarr;
+            </Link>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">Total Guru / Pengajar</p>
+            <p className="mt-2 text-3xl font-bold text-slate-800">{data.stats.total_guru}</p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">Total Orang Tua / Wali</p>
+            <p className="mt-2 text-3xl font-bold text-slate-800">{data.stats.total_orang_tua}</p>
+          </div>
+        </div>
+      )}
+
       {/* TAMPILAN 2: GURU */}
-      {isGuru && !isAdmin && (
+      {isGuru && !isAdmin && !isKepalaSekolah && (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-base font-semibold text-slate-800">Profil Pengajar</h2>
@@ -181,7 +205,7 @@ export default function DashboardPage() {
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <p className="text-sm font-medium text-slate-500">Jumlah Siswa Terdaftar</p>
             <p className="mt-2 text-3xl font-bold text-slate-800">{data?.stats?.total_siswa ?? 0}</p>
-            <Link href="/dashboard/siswa" className="mt-4 inline-block text-sm font-medium text-blue-600 hover:underline">
+            <Link href="/dashboard/siswa" className="mt-4 inline-block text-sm font-medium text-brand-600 hover:underline">
               Lihat Direktori Siswa &rarr;
             </Link>
           </div>
@@ -211,7 +235,7 @@ export default function DashboardPage() {
                       <p className="font-medium text-slate-800">{ot.nama_lengkap}</p>
                       <p className="text-xs text-slate-500">WA: {ot.no_hp_whatsapp || "-"}</p>
                     </div>
-                    <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                    <span className="rounded-md bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700">
                       {ot.pivot?.status_hubungan}
                     </span>
                   </li>
@@ -244,7 +268,7 @@ export default function DashboardPage() {
                   <div key={anak.id} className="rounded-lg border border-slate-200 bg-slate-50 p-4">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold text-slate-800">{anak.nama_lengkap}</h3>
-                      <span className="rounded-md bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                      <span className="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-medium text-brand-700">
                         Status: {anak.pivot?.status_hubungan}
                       </span>
                     </div>

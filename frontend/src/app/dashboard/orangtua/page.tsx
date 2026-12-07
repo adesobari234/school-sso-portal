@@ -5,7 +5,7 @@ import Link from "next/link";
 import Pagination from "@/components/Pagination";
 import { useNotification } from "@/components/NotificationProvider";
 
-export default function DataGuruPage() {
+export default function DataOrangTuaPage() {
   const { toast, confirm } = useNotification();
   const [OrangTua, setOrangTua] = useState<any[]>([]);
   const [searchOrangTua, setSearchOrangTua] = useState("");
@@ -74,7 +74,7 @@ export default function DataGuruPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-800">Manajemen Data Orang Tua</h1>
-        <Link href="/dashboard/orangtua/tambah" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+        <Link href="/dashboard/orangtua/tambah" className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
           + Tambah Orang Tua
         </Link>
       </div>
@@ -116,13 +116,13 @@ export default function DataGuruPage() {
               ) : OrangTua.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-8 text-center text-slate-500">
-                    Belum ada data siswa.
+                    Belum ada data orang tua.
                   </td>
                 </tr>
               ) : filteredOrangTua.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-8 text-center text-slate-500">
-                    Data siswa tidak ditemukan.
+                    Data orang tua tidak ditemukan.
                   </td>
                 </tr>
               ) : (
@@ -132,7 +132,7 @@ export default function DataGuruPage() {
                     <td className="px-6 py-4">{item.nama_lengkap}</td>
                     <td className="px-6 py-4">{item.no_hp_whatsapp || "-"}</td>
                     <td className="px-6 py-4 space-x-3">
-                      <Link href={`/dashboard/orangtua/edit/${item.id}`} className="text-blue-600 hover:underline font-medium">Edit</Link>
+                      <Link href={`/dashboard/orangtua/edit/${item.id}`} className="text-brand-600 hover:underline font-medium">Edit</Link>
                       <button onClick={() => handleDelete(item.id)} className="text-red-600 hover:underline font-medium">Hapus</button>
                     </td>
                   </tr>

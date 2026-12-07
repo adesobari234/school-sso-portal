@@ -137,7 +137,7 @@ export default function PlottingMusyrifPage() {
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+            className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700 disabled:opacity-60"
           >
             {isSaving ? "Menyimpan..." : `Pasangkan Santri Terpilih (${selectedSiswaIds.length})`}
           </button>
@@ -167,7 +167,7 @@ export default function PlottingMusyrifPage() {
                   key={s.id}
                   className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition ${
                     checked
-                      ? "border-emerald-500 bg-emerald-50/50"
+                      ? "border-brand-500 bg-brand-50/50"
                       : "border-slate-200 hover:bg-slate-50"
                   }`}
                 >
@@ -175,14 +175,14 @@ export default function PlottingMusyrifPage() {
                     type="checkbox"
                     checked={checked}
                     onChange={() => handleToggleSiswa(s.id)}
-                    className="mt-1 rounded border-slate-300 text-emerald-600"
+                    className="mt-1 rounded border-slate-300 text-brand-600"
                   />
                   <div className="text-sm">
                     <p className="font-semibold text-slate-800">{s.nama_lengkap}</p>
                     <p className="text-xs text-slate-400">NISN: {s.nisn}</p>
                     <p className="mt-1 text-xs text-slate-600">
                       Musyrif saat ini:{" "}
-                      <span className="font-medium text-emerald-700">{s.musyrif}</span>
+                      <span className="font-medium text-brand-700">{s.musyrif}</span>
                     </p>
                   </div>
                 </label>

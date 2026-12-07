@@ -70,7 +70,7 @@ class KelasController extends Controller
         $kelas = Kelas::findOrFail($id);
 
         $validated = $request->validate([
-            'siswa_ids' => 'required|array',
+            'siswa_ids' => 'present|array',
             'siswa_ids.*' => 'exists:siswa,id',
         ]);
 

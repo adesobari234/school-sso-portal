@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -29,13 +30,20 @@ class SettingController extends Controller
             'semester_aktif' => Setting::getValue('semester_aktif', 'ganjil'),
         ];
 
-        $users = User::with('roles:id,nama_role')
+        $users = User::with([
+            'roles:id,nama_role',
+            'guru:id,user_id,nip,nama_lengkap',
+        ])
             ->orderBy('name')
-            ->get(['id', 'name', 'email']);
+            ->get(['id', 'name', 'email', 'is_active']);
+
+        $roles = Role::orderBy('id')->get(['id', 'nama_role']);
 
         return response()->json([
             'settings' => $settings,
             'users' => $users,
+            'roles' => $roles,
+            'kepala_sekolah' => User::getKepalaSekolahInfo(true),
         ]);
     }
 
@@ -85,6 +93,81 @@ class SettingController extends Controller
         ]);
     }
 
+    public function createUser(Request $request)
+    {
+        if (!$this->isAdmin($request)) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:150',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
+            'role_ids' => 'required|array|min:1',
+            'role_ids.*' => 'integer|exists:roles,id',
+        ]);
+
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'is_active' => true,
+        ]);
+
+        $user->roles()->sync($validated['role_ids']);
+        $user->load(['roles:id,nama_role', 'guru:id,user_id,nip,nama_lengkap']);
+
+        return response()->json([
+            'message' => "Akun {$user->name} berhasil dibuat.",
+            'user' => $user->only(['id', 'name', 'email', 'is_active']) + [
+                'roles' => $user->roles,
+                'guru' => $user->guru,
+            ],
+            'kepala_sekolah' => User::getKepalaSekolahInfo(true),
+        ], 201);
+    }
+
+    public function updateUserRoles(Request $request, $id)
+    {
+        if (!$this->isAdmin($request)) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $validated = $request->validate([
+            'role_ids' => 'required|array|min:1',
+            'role_ids.*' => 'integer|exists:roles,id',
+        ]);
+
+        $targetUser = User::findOrFail($id);
+        $adminRoleId = Role::where('nama_role', 'Admin')->value('id');
+
+        if (
+            $targetUser->id === $request->user()->id &&
+            $adminRoleId &&
+            !in_array($adminRoleId, $validated['role_ids'])
+        ) {
+            return response()->json([
+                'message' => 'Anda tidak dapat mencabut role Admin dari akun Anda sendiri.',
+            ], 422);
+        }
+
+        $targetUser->roles()->sync($validated['role_ids']);
+        $targetUser->load(['roles:id,nama_role', 'guru:id,user_id,nip,nama_lengkap']);
+
+        return response()->json([
+            'message' => "Role untuk akun {$targetUser->name} berhasil diperbarui.",
+            'user' => [
+                'id' => $targetUser->id,
+                'name' => $targetUser->name,
+                'email' => $targetUser->email,
+                'is_active' => $targetUser->is_active,
+                'roles' => $targetUser->roles,
+                'guru' => $targetUser->guru,
+            ],
+            'kepala_sekolah' => User::getKepalaSekolahInfo(true),
+        ]);
+    }
+
     public function publicProfile()
     {
         $logoSekolah = \App\Models\Setting::getValue('logo_sekolah');
@@ -99,6 +182,7 @@ class SettingController extends Controller
             'website_sekolah' => \App\Models\Setting::getValue('website_sekolah', ''),
             'logo_sekolah_url'  => $logoSekolah ? asset('storage/' . $logoSekolah) : null,
             'logo_instansi_url' => $logoInstansi ? asset('storage/' . $logoInstansi) : null,
+            'kepala_sekolah' => User::getKepalaSekolahInfo(false),
         ]);
     }
 

@@ -30,7 +30,7 @@ export default function Sidebar() {
     {
       name: "Beranda SSO",
       path: "/dashboard",
-      roles: ["Admin", "Guru", "Siswa", "Orang Tua"],
+      roles: ["Admin", "Guru", "Kepala Sekolah", "Siswa", "Orang Tua"],
       icon: (
         <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -99,7 +99,7 @@ export default function Sidebar() {
       <button
         type="button"
         onClick={() => setIsMobileOpen(true)}
-        className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-slate-800 px-4 py-3 text-xs font-semibold text-white shadow-lg md:hidden"
+        className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 text-xs font-semibold text-white shadow-lg md:hidden"
       >
         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -115,18 +115,18 @@ export default function Sidebar() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex min-h-screen flex-col border-r border-slate-200 bg-white transition-all duration-300 md:static ${
+        className={`fixed inset-y-0 left-0 z-50 flex min-h-screen flex-col border-r border-brand-800 bg-brand-600 text-white transition-all duration-300 md:static ${
           isCollapsed ? "w-20" : "w-64"
         } ${isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
       >
         {/* Header Sidebar & Tombol Minimize */}
-        <div className="flex items-center justify-between border-b border-slate-200 p-4">
+        <div className="flex items-center justify-between border-b border-brand-800 p-4">
           {!isCollapsed && (
             <div className="overflow-hidden">
-              <span className="block truncate text-[11px] font-semibold uppercase tracking-wider text-blue-600">
+              <span className="block truncate text-[11px] font-semibold uppercase tracking-wider text-[#e8d6a9]">
                 Single Sign-On
               </span>
-              <h2 className="truncate text-base font-bold text-slate-800">Portal Sekolah</h2>
+              <h2 className="truncate text-base font-bold text-white">Portal Sekolah</h2>
             </div>
           )}
 
@@ -134,7 +134,7 @@ export default function Sidebar() {
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
             title={isCollapsed ? "Perluas Sidebar" : "Kecilkan Sidebar"}
-            className="mx-auto hidden rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 md:block"
+            className="mx-auto hidden rounded-lg p-2 text-white/70 transition hover:bg-white/10 hover:text-white md:block"
           >
             {isCollapsed ? (
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -150,7 +150,7 @@ export default function Sidebar() {
           <button
             type="button"
             onClick={() => setIsMobileOpen(false)}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 md:hidden"
+            className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white md:hidden"
           >
             ✕
           </button>
@@ -170,8 +170,8 @@ export default function Sidebar() {
                   isCollapsed ? "justify-center" : ""
                 } ${
                   isActive
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-brand-700 text-white"
+                    : "text-white/75 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {item.icon}
@@ -182,7 +182,7 @@ export default function Sidebar() {
         </nav>
 
         {/* Footer: Logout */}
-        <div className="border-t border-slate-200 p-3">
+        <div className="border-t border-brand-800 p-3">
           <button
             type="button"
             onClick={logoutSSO}

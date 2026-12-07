@@ -83,7 +83,7 @@ export default function DataSiswaPage() {
         <h1 className="text-2xl font-bold text-slate-800">Manajemen Data Siswa</h1>
         <Link
           href="/dashboard/siswa/tambah"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700"
         >
           + Tambah Siswa
         </Link>
@@ -150,13 +150,13 @@ export default function DataSiswaPage() {
                     <td className="space-x-3 px-6 py-4">
                       <Link
                         href={`/dashboard/siswa/${item.id}/relasi`}
-                        className="font-medium text-emerald-600 hover:underline"
+                        className="font-medium text-brand-600 hover:underline"
                       >
                         Relasi
                       </Link>
                       <Link
                         href={`/dashboard/siswa/edit/${item.id}`}
-                        className="font-medium text-blue-600 hover:underline"
+                        className="font-medium text-brand-600 hover:underline"
                       >
                         Edit
                       </Link>

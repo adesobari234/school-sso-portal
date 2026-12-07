@@ -43,7 +43,7 @@ class OrangTuaController extends Controller
                 'user_id' => $user->id,
                 'nik' => $request->nik,
                 'nama_lengkap' => $request->nama_lengkap,
-                'no_hp_whatsapp' => $request->no_hp_whatsapp,
+                'no_hp_whatsapp' => $request->no_hp_whatsapp ?? '',
             ]);
 
             DB::commit();
@@ -65,12 +65,21 @@ class OrangTuaController extends Controller
         $request->validate([
             'nik' => 'required|unique:orang_tua,nik,'.$orangTua->id,
             'nama_lengkap' => 'required|string|max:150',
+            'no_hp_whatsapp' => 'nullable|string|max:20',
             'no_hp' => 'nullable|string|max:20'
         ]);
 
         DB::beginTransaction();
         try {
-            $orangTua->update($request->only(['nik', 'nama_lengkap', 'no_hp']));
+            $noHpWhatsapp = $request->has('no_hp_whatsapp')
+                ? ($request->no_hp_whatsapp ?? '')
+                : ($request->has('no_hp') ? ($request->no_hp ?? '') : $orangTua->no_hp_whatsapp);
+
+            $orangTua->update([
+                'nik' => $request->nik,
+                'nama_lengkap' => $request->nama_lengkap,
+                'no_hp_whatsapp' => $noHpWhatsapp,
+            ]);
             
             $user = User::find($orangTua->user_id);
             if($user) $user->update(['name' => $request->nama_lengkap]);

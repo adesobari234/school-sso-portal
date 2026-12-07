@@ -4,7 +4,22 @@ import { useEffect, useState } from "react";
 import { useNotification } from "@/components/NotificationProvider";
 import KopSurat, { SchoolProfile } from "@/components/KopSurat";
 
-export default function ProfilSekolahTab() {
+export interface KepalaSekolahInfo {
+  id: number;
+  nama: string;
+  nip?: string | null;
+  email?: string;
+}
+
+interface ProfilSekolahTabProps {
+  kepalaSekolah?: KepalaSekolahInfo | null;
+  onManageAccounts?: () => void;
+}
+
+export default function ProfilSekolahTab({
+  kepalaSekolah,
+  onManageAccounts,
+}: ProfilSekolahTabProps) {
   const { toast } = useNotification();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -102,6 +117,36 @@ export default function ProfilSekolahTab() {
 
   return (
     <div className="space-y-6">
+      {/* Identitas Kepala Sekolah Aktif (Otomatis dari Role Kepala Sekolah) */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Kepala Sekolah Aktif (Otomatis dari Role Pengguna)
+          </p>
+          {kepalaSekolah ? (
+            <div className="mt-1">
+              <p className="text-base font-bold text-slate-800">{kepalaSekolah.nama}</p>
+              <p className="text-xs text-slate-500">
+                {kepalaSekolah.nip ? `NIP. ${kepalaSekolah.nip}` : kepalaSekolah.email || "Akun Kepala Sekolah"}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-1 text-sm text-amber-700">
+              Belum ada akun pengguna dengan role <strong>Kepala Sekolah</strong>.
+            </p>
+          )}
+        </div>
+        {onManageAccounts && (
+          <button
+            type="button"
+            onClick={onManageAccounts}
+            className="rounded-lg border border-brand-600 px-3.5 py-2 text-xs font-semibold text-brand-700 transition hover:bg-brand-50"
+          >
+            Atur di Manajemen Akun &amp; Role
+          </button>
+        )}
+      </div>
+
       {/* Live Preview KOP */}
       <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -129,7 +174,7 @@ export default function ProfilSekolahTab() {
               placeholder="YAYASAN AL-AZIZ ISLAMIC BOARDING SCHOOL"
               value={form.nama_yayasan || ""}
               onChange={(e) => setForm({ ...form, nama_yayasan: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
 
@@ -143,7 +188,7 @@ export default function ProfilSekolahTab() {
               placeholder="SMA AL-AZIZ ISLAMIC BOARDING SCHOOL"
               value={form.nama_sekolah || ""}
               onChange={(e) => setForm({ ...form, nama_sekolah: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
         </div>
@@ -155,7 +200,7 @@ export default function ProfilSekolahTab() {
             placeholder="Jl. Kolonel Masturi Km. 3,8..."
             value={form.alamat_sekolah || ""}
             onChange={(e) => setForm({ ...form, alamat_sekolah: e.target.value })}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
         </div>
 
@@ -169,7 +214,7 @@ export default function ProfilSekolahTab() {
               placeholder="(022) 2700018 / HP. 0811..."
               value={form.telepon_sekolah || ""}
               onChange={(e) => setForm({ ...form, telepon_sekolah: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div>
@@ -179,7 +224,7 @@ export default function ProfilSekolahTab() {
               placeholder="alazizibs@gmail.com"
               value={form.email_sekolah || ""}
               onChange={(e) => setForm({ ...form, email_sekolah: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
           <div>
@@ -189,7 +234,7 @@ export default function ProfilSekolahTab() {
               placeholder="www.alaziz.sch.id"
               value={form.website_sekolah || ""}
               onChange={(e) => setForm({ ...form, website_sekolah: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
         </div>
@@ -204,7 +249,7 @@ export default function ProfilSekolahTab() {
               type="file"
               accept="image/png,image/jpeg,image/webp"
               onChange={(e) => handleFileChange(e, "sekolah")}
-              className="mt-1 block w-full text-xs text-slate-500 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
+              className="mt-1 block w-full text-xs text-slate-500 file:mr-3 file:rounded-md file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100"
             />
             <p className="mt-1 text-[11px] text-slate-400">Format PNG transparan disarankan (Maks 2MB).</p>
           </div>
@@ -227,7 +272,7 @@ export default function ProfilSekolahTab() {
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+            className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
           >
             {isSaving ? "Menyimpan..." : "Simpan Profil & KOP"}
           </button>

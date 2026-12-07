@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Siswa;
 use App\Models\Guru;
 use App\Models\OrangTua;
+use App\Models\User;
 
 class DashboardController extends Controller
 {
@@ -31,6 +32,17 @@ class DashboardController extends Controller
         // 1. Data khusus Admin
         if (in_array('Admin', $roles)) {
             $response['stats'] = [
+                'total_siswa' => Siswa::count(),
+                'total_guru' => Guru::count(),
+                'total_orang_tua' => OrangTua::count(),
+            ];
+        }
+
+        // 1b. Data khusus Kepala Sekolah
+        if (in_array('Kepala Sekolah', $roles)) {
+            $response['kepala_sekolah'] = User::getKepalaSekolahInfo(true);
+            $response['guru'] = $response['guru'] ?? $user->guru;
+            $response['stats'] = $response['stats'] ?? [
                 'total_siswa' => Siswa::count(),
                 'total_guru' => Guru::count(),
                 'total_orang_tua' => OrangTua::count(),

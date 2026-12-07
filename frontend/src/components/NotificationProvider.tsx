@@ -85,15 +85,15 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       <div className="pointer-events-none fixed right-4 top-4 z-50 flex w-full max-w-sm flex-col gap-2.5">
         {toasts.map((item) => {
           const styles = {
-            success: "border-emerald-200 bg-white text-slate-800",
+            success: "border-brand-200 bg-white text-slate-800",
             error: "border-red-200 bg-white text-slate-800",
-            info: "border-blue-200 bg-white text-slate-800",
+            info: "border-brand-200 bg-white text-slate-800",
           }[item.type];
 
           const badgeStyles = {
-            success: "bg-emerald-100 text-emerald-600",
+            success: "bg-brand-100 text-brand-600",
             error: "bg-red-100 text-red-600",
-            info: "bg-blue-100 text-blue-600",
+            info: "bg-brand-100 text-brand-600",
           }[item.type];
 
           const icon = {
@@ -138,7 +138,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-bold ${
                     confirmState.variant === "danger"
                       ? "bg-red-100 text-red-600"
-                      : "bg-blue-100 text-blue-600"
+                      : "bg-brand-100 text-brand-600"
                   }`}
                 >
                   {confirmState.variant === "danger" ? "!" : "?"}
@@ -166,7 +166,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
                 className={`rounded-lg px-4 py-2 text-xs font-semibold text-white ${
                   confirmState.variant === "danger"
                     ? "bg-red-600 hover:bg-red-700"
-                    : "bg-blue-600 hover:bg-blue-700"
+                    : "bg-brand-600 hover:bg-brand-700"
                 }`}
               >
                 {confirmState.confirmText}

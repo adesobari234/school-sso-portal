@@ -8,9 +8,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [schoolProfile, setSchoolProfile] = useState<SchoolProfile | null>(null);
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/public/school-profile`, {
       headers: { Accept: "application/json" },
     })
@@ -45,6 +48,10 @@ export default function LoginPage() {
       localStorage.setItem("token", data.access_token);
       const params = new URLSearchParams(window.location.search);
       const redirectTarget = params.get("redirect") || "/dashboard";
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setIsTransitioning(true);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 800));
+      }
       window.location.href = redirectTarget;
     } catch (err: any) {
       setError(err.message);
@@ -54,10 +61,10 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f7f8f4] text-slate-900">
+    <main className={`login-page ${isTransitioning ? "login-transitioning" : ""} min-h-screen bg-[#f7f8f4] text-slate-900`}>
       <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
         {/* PANEL KIRI: BRANDING SEKOLAH */}
-        <section className="relative isolate flex min-h-[360px] flex-col overflow-hidden bg-[#123b32] px-7 py-8 text-white sm:px-12 sm:py-10 lg:min-h-screen lg:px-16 lg:py-12">
+        <section className="login-brand-panel relative isolate flex min-h-[360px] flex-col overflow-hidden bg-brand-600 px-7 py-8 text-white sm:px-12 sm:py-10 lg:min-h-screen lg:px-16 lg:py-12">
           <div
             aria-hidden="true"
             className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_15%_15%,rgba(196,162,94,0.2),transparent_35%),linear-gradient(145deg,#123b32_0%,#0d3029_60%,#09251f_100%)]"
@@ -161,7 +168,7 @@ export default function LoginPage() {
         </section>
 
         {/* PANEL KANAN: FORM LOGIN */}
-        <section className="flex items-center justify-center px-6 py-12 sm:px-10 lg:px-14">
+        <section className="login-form-panel flex items-center justify-center px-6 py-12 sm:px-10 lg:px-14">
           <div className="w-full max-w-md">
             {/* Header Ringkas Tampilan Mobile */}
             <div className="mb-8 flex items-center gap-3 lg:hidden">
@@ -173,7 +180,7 @@ export default function LoginPage() {
                 />
               )}
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-emerald-800">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-800">
                   {schoolProfile?.nama_sekolah || "PORTAL TERPADU"}
                 </p>
                 <p className="mt-0.5 text-xs text-slate-500">
@@ -183,7 +190,7 @@ export default function LoginPage() {
             </div>
 
             <div className="mb-9">
-              <p className="mb-3 text-sm font-medium text-emerald-800">
+              <p className="mb-3 text-sm font-medium text-brand-800">
                 Assalamu&apos;alaikum
               </p>
               <h2 className="text-3xl font-semibold tracking-tight text-slate-900">
@@ -218,7 +225,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-700 focus:ring-4 focus:ring-brand-700/10"
                   placeholder="nama@email.com"
                 />
               </div>
@@ -237,7 +244,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-700 focus:ring-4 focus:ring-brand-700/10"
                   placeholder="Masukkan password"
                 />
               </div>
@@ -245,7 +252,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="mt-2 w-full rounded-xl bg-[#123b32] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0d3029] focus:outline-none focus:ring-4 focus:ring-emerald-700/20 disabled:cursor-not-allowed disabled:opacity-70"
+                className="mt-2 w-full rounded-xl bg-brand-600 px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-700/20 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isLoading ? "Memproses..." : "Masuk ke Portal"}
               </button>
@@ -255,7 +262,7 @@ export default function LoginPage() {
               Gunakan akun yang telah diberikan oleh administrator sekolah.
             </p>
             <p className="mt-12 text-center text-xs text-slate-400">
-              © {new Date().getFullYear()}{" "}
+              © {currentYear ?? ""}{" "}
               {schoolProfile?.nama_sekolah || "Portal SSO Sekolah Boarding"}
             </p>
           </div>

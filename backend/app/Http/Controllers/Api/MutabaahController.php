@@ -36,7 +36,9 @@ class MutabaahController extends Controller
         Siswa::whereIn('id', $request->siswa_ids)->update([
             'musyrif_id' => $request->musyrif_id,
         ]);
-        Guru::where('id', $request->musyrif_id)->update(['is_musyrif' => true]);
+        if ($request->filled('musyrif_id')) {
+            Guru::where('id', $request->musyrif_id)->update(['is_musyrif' => true]);
+        }
 
         return response()->json([
             'message' => 'Penugasan musyrif berhasil diperbarui',
@@ -53,7 +55,7 @@ class MutabaahController extends Controller
         $roles = $user->roles->pluck('nama_role')->toArray();
         $tanggal = $request->query('tanggal', Carbon::today()->toDateString());
 
-        if (in_array('Guru', $roles) && !in_array('Admin', $roles)) {
+        if (in_array('Guru', $roles) && !in_array('Admin', $roles) && !in_array('Kepala Sekolah', $roles)) {
             $guru = $user->guru;
             $isMusyrif = $guru && ($guru->is_musyrif || \App\Models\Siswa::where('musyrif_id', $guru->id)->exists());
             if (!$isMusyrif) {
@@ -61,7 +63,7 @@ class MutabaahController extends Controller
             }
         }
 
-        if (in_array('Admin', $roles)) {
+        if (in_array('Admin', $roles) || in_array('Kepala Sekolah', $roles)) {
             $santriList = Siswa::with('musyrif')->orderBy('nama_lengkap')->get();
         } elseif (in_array('Guru', $roles) && $user->guru) {
             $santriList = Siswa::where('musyrif_id', $user->guru->id)
@@ -88,7 +90,8 @@ class MutabaahController extends Controller
         $siswaIds = $santriList->pluck('id')->toArray();
         $existingMap = [];
         if (!empty($expectedDates) && !empty($siswaIds)) {
-            $existingRecords = MutabaahHarian::whereIn('siswa_id', $siswaIds)
+            $existingRecords = MutabaahHarian::periodeAktif()
+                ->whereIn('siswa_id', $siswaIds)
                 ->whereIn('tanggal', $expectedDates)
                 ->get(['siswa_id', 'tanggal']);
 
@@ -231,9 +234,9 @@ class MutabaahController extends Controller
     {
         $user = $request->user();
         $roles = $user->roles->pluck('nama_role')->toArray();
-        $siswa = Siswa::with('musyrif')->findOrFail($siswaId);
+        $siswa = Siswa::with(['musyrif', 'kelas'])->findOrFail($siswaId);
 
-        if (in_array('Guru', $roles) && !in_array('Admin', $roles)) {
+        if (in_array('Guru', $roles) && !in_array('Admin', $roles) && !in_array('Kepala Sekolah', $roles)) {
             $guru = $user->guru;
             $isMusyrif = $guru && ($guru->is_musyrif || \App\Models\Siswa::where('musyrif_id', $guru->id)->exists());
             if (!$isMusyrif) {
@@ -243,7 +246,7 @@ class MutabaahController extends Controller
 
         // Validasi hak akses kepemilikan data
         $bolehAkses = false;
-        if (in_array('Admin', $roles) || in_array('Guru', $roles)) {
+        if (in_array('Admin', $roles) || in_array('Guru', $roles) || in_array('Kepala Sekolah', $roles)) {
             $bolehAkses = true;
         } elseif (in_array('Siswa', $roles) && $user->siswa && $user->siswa->id == $siswa->id) {
             $bolehAkses = true;
@@ -295,6 +298,7 @@ class MutabaahController extends Controller
                 'id' => $siswa->id,
                 'nisn' => $siswa->nisn,
                 'nama_lengkap' => $siswa->nama_lengkap,
+                'kelas' => $siswa->kelas->nama_kelas ?? '-',
                 'angkatan' => $siswa->angkatan,
                 'musyrif' => $siswa->musyrif ? $siswa->musyrif->nama_lengkap : '-',
             ],
@@ -342,14 +346,21 @@ class MutabaahController extends Controller
 
         $siswa = \App\Models\Siswa::with(['musyrif', 'kelas'])->findOrFail($siswaId);
 
-        // Proteksi akses: Admin bebas, Musyrif hanya santri binaannya
-        if (!in_array('Admin', $roles)) {
-            if (in_array('Guru', $roles)) {
-                $guru = \App\Models\Guru::where('user_id', $user->id)->first();
-                if (!$guru || $siswa->musyrif_id !== $guru->id) {
-                    return response()->json(['message' => 'Anda tidak memiliki akses ke rapor santri ini.'], 403);
-                }
-            }
+        // Proteksi akses: Admin & Kepala Sekolah bebas, Guru hanya santri binaan, Siswa diri sendiri, Orang Tua anak sendiri
+        $bolehAkses = false;
+        if (in_array('Admin', $roles) || in_array('Kepala Sekolah', $roles)) {
+            $bolehAkses = true;
+        } elseif (in_array('Guru', $roles)) {
+            $guru = $user->guru ?: \App\Models\Guru::where('user_id', $user->id)->first();
+            $bolehAkses = $guru && $siswa->musyrif_id === $guru->id;
+        } elseif (in_array('Siswa', $roles)) {
+            $bolehAkses = $user->siswa && $user->siswa->id == $siswa->id;
+        } elseif (in_array('Orang Tua', $roles)) {
+            $bolehAkses = $user->orangTua && $user->orangTua->siswa()->where('siswa.id', $siswa->id)->exists();
+        }
+
+        if (!$bolehAkses) {
+            return response()->json(['message' => 'Anda tidak memiliki akses ke rapor santri ini.'], 403);
         }
 
         $bulan = $request->query('bulan'); // Format opsional: YYYY-MM
@@ -362,33 +373,43 @@ class MutabaahController extends Controller
         }
 
         $riwayat = $query->orderBy('tanggal', 'asc')->get();
-        $totalHari = $riwayat->count();
+        $riwayatHadir = $riwayat->where('status_kehadiran', 'hadir')->values();
+        $totalHari = $riwayatHadir->count();
 
         // Ambil kategori dinamis sesuai urutan kurikulum
-        $kategoriList = \App\Models\KategoriMutabaah::orderBy('urutan')->get();
-        $indikatorAktif = \App\Models\IndikatorMutabaah::where('is_active', true)->get();
+        $kategoriList = \App\Models\KategoriMutabaah::orderBy('urutan')->orderBy('id')->get();
 
         $rincianKategori = [];
         $totalSkorHarian = 0;
 
-        foreach ($riwayat as $harian) {
-            $totalSkorHarian += (float) $harian->total_skor;
+        foreach ($riwayatHadir as $harian) {
+            $dayEarned = 0;
+            $dayMax = 0;
+            foreach ($harian->details as $detail) {
+                if (!$detail->indikator) {
+                    continue;
+                }
+                $bobot = (int) $detail->indikator->bobot_nilai;
+                $dayMax += $bobot;
+                if ($detail->is_tercapai) {
+                    $dayEarned += $bobot;
+                }
+            }
+            $totalSkorHarian += $dayMax > 0 ? ($dayEarned / $dayMax) * 100 : 0;
         }
 
         foreach ($kategoriList as $kat) {
-            $indikatorKategori = $indikatorAktif->where('kategori', $kat->nama_kategori);
-            $maxPoinPerHari = $indikatorKategori->sum('bobot_nilai');
-            $totalMaxPoin = $maxPoinPerHari * max($totalHari, 1);
-
             $poinTercapai = 0;
-            foreach ($riwayat as $harian) {
+            $totalMaxPoin = 0;
+
+            foreach ($riwayatHadir as $harian) {
                 foreach ($harian->details as $detail) {
-                    if (
-                        $detail->status &&
-                        $detail->indikator &&
-                        $detail->indikator->kategori === $kat->nama_kategori
-                    ) {
-                        $poinTercapai += (int) $detail->indikator->bobot_nilai;
+                    if ($detail->indikator && $detail->indikator->kategori === $kat->nama_kategori) {
+                        $bobot = (int) $detail->indikator->bobot_nilai;
+                        $totalMaxPoin += $bobot;
+                        if ($detail->is_tercapai) {
+                            $poinTercapai += $bobot;
+                        }
                     }
                 }
             }
@@ -412,6 +433,7 @@ class MutabaahController extends Controller
             'sekolah' => [
                 'nama_sekolah' => \App\Models\Setting::getValue('nama_sekolah', 'Sekolah & Pesantren Terpadu'),
             ],
+            'kepala_sekolah' => \App\Models\User::getKepalaSekolahInfo(false),
             'periode' => [
                 'tahun_ajaran' => \App\Models\Setting::getValue('tahun_ajaran', '2026/2027'),
                 'semester' => ucfirst(\App\Models\Setting::getValue('semester_aktif', 'ganjil')),

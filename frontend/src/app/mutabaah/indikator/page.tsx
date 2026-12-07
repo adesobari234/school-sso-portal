@@ -209,7 +209,7 @@ export default function MasterIndikatorPage() {
           onClick={() => setActiveTab("indikator")}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
             activeTab === "indikator"
-              ? "bg-emerald-600 text-white"
+              ? "bg-brand-600 text-white"
               : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
           }`}
         >
@@ -223,7 +223,7 @@ export default function MasterIndikatorPage() {
           }}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
             activeTab === "kategori"
-              ? "bg-emerald-600 text-white"
+              ? "bg-brand-600 text-white"
               : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
           }`}
         >
@@ -288,7 +288,7 @@ export default function MasterIndikatorPage() {
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="rounded border-slate-300 text-emerald-600"
+                className="rounded border-slate-300 text-brand-600"
               />
               Aktif digunakan dalam checklist harian
             </label>
@@ -296,7 +296,7 @@ export default function MasterIndikatorPage() {
             <div className="flex gap-2 pt-2">
               <button
                 type="submit"
-                className="flex-1 rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+                className="flex-1 rounded-lg bg-brand-600 py-2 text-sm font-medium text-white hover:bg-brand-700"
               >
                 {editIndikatorId ? "Perbarui" : "Simpan Indikator"}
               </button>
@@ -336,7 +336,7 @@ export default function MasterIndikatorPage() {
                       <td className="px-5 py-3">{ind.bobot_nilai}</td>
                       <td className="px-5 py-3">
                         {ind.is_active ? (
-                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                          <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
                             Aktif
                           </span>
                         ) : (
@@ -355,7 +355,7 @@ export default function MasterIndikatorPage() {
                             setBobotNilai(ind.bobot_nilai);
                             setIsActive(Boolean(ind.is_active));
                           }}
-                          className="text-xs font-medium text-blue-600 hover:underline"
+                          className="text-xs font-medium text-brand-600 hover:underline"
                         >
                           Edit
                         </button>
@@ -414,7 +414,7 @@ export default function MasterIndikatorPage() {
             <div className="flex gap-2 pt-2">
               <button
                 type="submit"
-                className="flex-1 rounded-lg bg-emerald-600 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+                className="flex-1 rounded-lg bg-brand-600 py-2 text-sm font-medium text-white hover:bg-brand-700"
               >
                 {editKategoriId ? "Perbarui" : "Simpan Kategori"}
               </button>
@@ -453,7 +453,7 @@ export default function MasterIndikatorPage() {
                             setNamaKategori(kat.nama_kategori);
                             setUrutanKategori(kat.urutan);
                           }}
-                          className="text-xs font-medium text-blue-600 hover:underline"
+                          className="text-xs font-medium text-brand-600 hover:underline"
                         >
                           Edit
                         </button>

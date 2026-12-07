@@ -210,7 +210,7 @@ export default function MasterKelasPage() {
         <button
           type="button"
           onClick={openAddModal}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
         >
           + Tambah Kelas
         </button>
@@ -245,7 +245,7 @@ export default function MasterKelasPage() {
                       {k.wali_kelas ? k.wali_kelas.nama_lengkap : <span className="text-slate-400">Belum ditentukan</span>}
                     </td>
                     <td className="px-5 py-3 text-center">
-                      <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                      <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700">
                         {k.siswa_count} Siswa
                       </span>
                     </td>
@@ -254,7 +254,7 @@ export default function MasterKelasPage() {
                         <button
                           type="button"
                           onClick={() => openPlottingModal(k)}
-                          className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                          className="rounded-md border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
                         >
                           Atur Siswa
                         </button>
@@ -298,7 +298,7 @@ export default function MasterKelasPage() {
                   placeholder="Contoh: VII A / X IPA 1"
                   value={formData.nama_kelas}
                   onChange={(e) => setFormData({ ...formData, nama_kelas: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
                 />
               </div>
 
@@ -307,7 +307,7 @@ export default function MasterKelasPage() {
                 <select
                   value={formData.tingkat}
                   onChange={(e) => setFormData({ ...formData, tingkat: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
                 >
                   {["7", "8", "9", "10", "11", "12"].map((t) => (
                     <option key={t} value={t}>
@@ -324,7 +324,7 @@ export default function MasterKelasPage() {
                 <select
                   value={formData.wali_kelas_id}
                   onChange={(e) => setFormData({ ...formData, wali_kelas_id: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
                 >
                   <option value="">-- Belum Ditentukan --</option>
                   {guruList.map((g) => (
@@ -346,7 +346,7 @@ export default function MasterKelasPage() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
                   {isSaving ? "Menyimpan..." : "Simpan Kelas"}
                 </button>
@@ -374,7 +374,7 @@ export default function MasterKelasPage() {
               placeholder="Cari nama atau NISN siswa..."
               value={searchSiswa}
               onChange={(e) => setSearchSiswa(e.target.value)}
-              className="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              className="mb-3 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
 
             <div className="flex-1 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100">
@@ -395,7 +395,7 @@ export default function MasterKelasPage() {
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleSiswa(s.id)}
-                        className="h-4 w-4 rounded border-slate-300 text-blue-600"
+                        className="h-4 w-4 rounded border-slate-300 text-brand-600"
                       />
                       <div>
                         <p className="text-sm font-medium text-slate-800">{s.nama_lengkap}</p>
@@ -424,7 +424,7 @@ export default function MasterKelasPage() {
                 type="button"
                 onClick={handleSavePlotting}
                 disabled={isSavingPlot}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
               >
                 {isSavingPlot ? "Menyimpan..." : "Simpan Penempatan"}
               </button>

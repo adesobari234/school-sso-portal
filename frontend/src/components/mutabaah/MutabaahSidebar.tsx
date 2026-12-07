@@ -2,36 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useMutabaahSession } from "@/components/mutabaah/MutabaahRoleGuard";
 import { logoutSSO } from "@/utils/auth";
 
 export default function MutabaahSidebar() {
   const pathname = usePathname();
-  const [roles, setRoles] = useState<string[]>([]);
+  const { user } = useMutabaahSession();
+  const roles = user?.roles || [];
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  useEffect(() => {
-    const fetchRoles = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/dashboard`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setRoles(data?.user?.roles || []);
-      }
-    };
-    fetchRoles();
-  }, []);
-
   const isAdmin = roles.includes("Admin");
   const isGuru = roles.includes("Guru");
+  const isKepalaSekolah = roles.includes("Kepala Sekolah");
 
   const menus = [
     {
-      name: isAdmin || isGuru ? "Pencatatan Harian" : "Capaian Mutaba'ah",
+      name:
+        isAdmin || isGuru
+          ? "Pencatatan Harian"
+          : isKepalaSekolah
+            ? "Monitoring Mutaba'ah"
+            : "Capaian Mutaba'ah",
       path: "/mutabaah",
       show: true,
       icon: (
@@ -79,7 +72,7 @@ export default function MutabaahSidebar() {
       <button
         type="button"
         onClick={() => setIsMobileOpen(true)}
-        className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-xs font-semibold text-white shadow-lg md:hidden"
+        className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-brand-700 px-4 py-3 text-xs font-semibold text-white shadow-lg md:hidden"
       >
         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -96,15 +89,15 @@ export default function MutabaahSidebar() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex min-h-screen flex-col border-r border-emerald-900 bg-emerald-950 text-white transition-all duration-300 md:static ${
+        className={`fixed inset-y-0 left-0 z-50 flex min-h-screen flex-col border-r border-brand-900 bg-brand-950 text-white transition-all duration-300 md:static ${
           isCollapsed ? "w-20" : "w-64"
         } ${isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
       >
         {/* Header Sidebar & Tombol Minimize */}
-        <div className="flex items-center justify-between border-b border-emerald-900 p-4">
+        <div className="flex items-center justify-between border-b border-brand-900 p-4">
           {!isCollapsed && (
             <div className="overflow-hidden">
-              <span className="block truncate text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+              <span className="block truncate text-[11px] font-semibold uppercase tracking-wider text-brand-400">
                 Aplikasi Boarding
               </span>
               <h2 className="truncate text-base font-bold text-white">Sistem Mutaba&apos;ah</h2>
@@ -115,7 +108,7 @@ export default function MutabaahSidebar() {
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
             title={isCollapsed ? "Perluas Sidebar" : "Kecilkan Sidebar"}
-            className="hidden rounded-lg p-2 text-emerald-300 transition hover:bg-emerald-900 hover:text-white md:block mx-auto"
+            className="hidden rounded-lg p-2 text-brand-300 transition hover:bg-brand-900 hover:text-white md:block mx-auto"
           >
             {isCollapsed ? (
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -132,7 +125,7 @@ export default function MutabaahSidebar() {
           <button
             type="button"
             onClick={() => setIsMobileOpen(false)}
-            className="rounded-lg p-1.5 text-emerald-300 hover:bg-emerald-900 md:hidden"
+            className="rounded-lg p-1.5 text-brand-300 hover:bg-brand-900 md:hidden"
           >
             ✕
           </button>
@@ -154,8 +147,8 @@ export default function MutabaahSidebar() {
                     isCollapsed ? "justify-center" : ""
                   } ${
                     isActive
-                      ? "bg-emerald-600 text-white"
-                      : "text-emerald-100 hover:bg-emerald-900/70"
+                      ? "bg-brand-600 text-white"
+                      : "text-brand-100 hover:bg-brand-900/70"
                   }`}
                 >
                   {item.icon}
@@ -166,11 +159,11 @@ export default function MutabaahSidebar() {
         </nav>
 
         {/* Footer: Kembali ke Portal SSO & Logout */}
-        <div className="space-y-2 border-t border-emerald-900 p-3">
+        <div className="space-y-2 border-t border-brand-900 p-3">
           <Link
             href="/dashboard"
             title={isCollapsed ? "Kembali ke Portal SSO" : undefined}
-            className={`flex w-full items-center gap-2.5 rounded-lg border border-emerald-700 bg-emerald-900/50 px-3 py-2.5 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-800 ${
+            className={`flex w-full items-center gap-2.5 rounded-lg border border-brand-700 bg-brand-900/50 px-3 py-2.5 text-xs font-semibold text-brand-100 transition hover:bg-brand-800 ${
               isCollapsed ? "justify-center" : ""
             }`}
           >

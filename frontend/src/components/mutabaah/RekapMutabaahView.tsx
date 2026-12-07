@@ -2,10 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Pagination from "@/components/Pagination";
+import { buildStudentDocumentTitle, DEFAULT_DOCUMENT_TITLE } from "@/utils/documentTitle";
 
 interface RekapProps {
   siswaId: number | string;
 }
+
+const NAMA_BULAN = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+];
 
 export default function RekapMutabaahView({ siswaId }: RekapProps) {
   const now = new Date();
@@ -60,10 +66,30 @@ export default function RekapMutabaahView({ siswaId }: RekapProps) {
     fetchRekap();
   }, [siswaId, periode, bulan, tahun, semester]);
 
-  const namaBulan = [
-    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-  ];
+  useEffect(() => {
+    if (!rekap?.siswa) return;
+
+    const periodeLabel = periode.charAt(0).toUpperCase() + periode.slice(1);
+    const periodSuffix =
+      periode === "bulanan"
+        ? `${NAMA_BULAN[bulan - 1] || bulan} ${tahun}`
+        : periode === "semester"
+          ? `${semester === "ganjil" ? "Ganjil" : "Genap"} ${tahun}`
+          : rekap.evaluasi?.periode?.mulai && rekap.evaluasi?.periode?.selesai
+            ? `${rekap.evaluasi.periode.mulai} sd ${rekap.evaluasi.periode.selesai}`
+            : undefined;
+
+    document.title = buildStudentDocumentTitle({
+      documentType: `Rekap Mutabaah ${periodeLabel}`,
+      studentName: rekap.siswa.nama_lengkap,
+      className: rekap.siswa.kelas,
+      periodLabel: periodSuffix,
+    });
+
+    return () => {
+      document.title = DEFAULT_DOCUMENT_TITLE;
+    };
+  }, [rekap, periode, bulan, tahun, semester]);
 
   return (
     <div className="space-y-6">
@@ -75,7 +101,7 @@ export default function RekapMutabaahView({ siswaId }: RekapProps) {
               key={item}
               onClick={() => setPeriode(item)}
               className={`rounded-lg px-4 py-2 text-sm font-medium capitalize transition ${periode === item
-                ? "bg-emerald-600 text-white"
+                ? "bg-brand-600 text-white"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
             >
@@ -92,7 +118,7 @@ export default function RekapMutabaahView({ siswaId }: RekapProps) {
               onChange={(e) => setBulan(Number(e.target.value))}
               className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
             >
-              {namaBulan.map((nama, idx) => (
+              {NAMA_BULAN.map((nama, idx) => (
                 <option key={idx + 1} value={idx + 1}>{nama}</option>
               ))}
             </select>
@@ -141,7 +167,7 @@ export default function RekapMutabaahView({ siswaId }: RekapProps) {
               </div>
               <div className="mt-3">
                 {rekap.evaluasi.skor.memenuhi_syarat_izin ? (
-                  <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+                  <span className="inline-block rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-800">
                     Memenuhi Syarat Izin Pulang (&gt; 90%)
                   </span>
                 ) : (
@@ -160,9 +186,9 @@ export default function RekapMutabaahView({ siswaId }: RekapProps) {
                   <p className="text-lg font-bold text-slate-800">{rekap.evaluasi.kehadiran.hadir}</p>
                   <p className="text-[11px] text-slate-500">Hari Aktif</p>
                 </div>
-                <div className="rounded-lg bg-blue-50 p-2">
-                  <p className="text-lg font-bold text-blue-700">{rekap.evaluasi.kehadiran.izin_pulang}</p>
-                  <p className="text-[11px] text-blue-600">Izin Pulang</p>
+                <div className="rounded-lg bg-brand-50 p-2">
+                  <p className="text-lg font-bold text-brand-700">{rekap.evaluasi.kehadiran.izin_pulang}</p>
+                  <p className="text-[11px] text-brand-600">Izin Pulang</p>
                 </div>
                 <div className="rounded-lg bg-amber-50 p-2">
                   <p className="text-lg font-bold text-amber-700">{rekap.evaluasi.kehadiran.sakit}</p>
@@ -225,9 +251,9 @@ export default function RekapMutabaahView({ siswaId }: RekapProps) {
                             <td className="px-6 py-3">
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${item.status_kehadiran === "hadir"
-                                  ? "bg-emerald-50 text-emerald-700"
+                                  ? "bg-brand-50 text-brand-700"
                                   : item.status_kehadiran === "izin_pulang"
-                                    ? "bg-blue-50 text-blue-700"
+                                    ? "bg-brand-50 text-brand-700"
                                     : "bg-amber-50 text-amber-700"
                                   }`}
                               >

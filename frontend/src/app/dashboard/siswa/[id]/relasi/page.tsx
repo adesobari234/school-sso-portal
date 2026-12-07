@@ -170,13 +170,13 @@ export default function KelolaRelasiPage() {
             ))}
           </div>
 
-          <button type="button" onClick={tambahBarisRelasi} className="text-sm font-medium text-blue-600 hover:text-blue-700 mt-2 block">
+          <button type="button" onClick={tambahBarisRelasi} className="text-sm font-medium text-brand-600 hover:text-brand-700 mt-2 block">
             + Tambah Orang Tua / Wali
           </button>
 
           <div className="pt-6 border-t border-slate-100">
             <button type="submit" disabled={isSaving}
-              className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-70">
+              className="w-full rounded-lg bg-brand-600 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700 disabled:opacity-70">
               {isSaving ? "Menyimpan..." : "Simpan Relasi"}
             </button>
           </div>

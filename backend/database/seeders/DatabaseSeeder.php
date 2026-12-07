@@ -19,10 +19,11 @@ class DatabaseSeeder extends Seeder
             ['nama_role' => 'Admin'],
             ['nama_role' => 'Guru'],
             ['nama_role' => 'Siswa'],
-            ['nama_role' => 'Orang Tua']
+            ['nama_role' => 'Orang Tua'],
+            ['nama_role' => 'Kepala Sekolah'],
         ];
         foreach ($roles as $role) {
-            Role::create($role);
+            Role::firstOrCreate(['nama_role' => $role['nama_role']]);
         }
 
         // Ambil ID dari masing-masing role untuk disambungkan nanti

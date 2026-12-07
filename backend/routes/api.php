@@ -31,7 +31,8 @@ Route::get('/public/school-profile', [SettingController::class, 'publicProfile']
 
 // Endpoint terproteksi Sanctum
 Route::middleware('auth:sanctum')->group(function () {
-    
+    Route::post('/logout', [AuthController::class, 'logout']);
+
     Route::get('/user', function (Request $request) {
         $user = $request->user();
         $user->load(['roles', 'guru', 'siswa', 'orangTua']);
@@ -42,14 +43,10 @@ Route::middleware('auth:sanctum')->group(function () {
     
     Route::get('/settings', [SettingController::class, 'index']);
     Route::post('/settings', [SettingController::class, 'updateSettings']);
+    Route::post('/settings/users', [SettingController::class, 'createUser']);
+    Route::post('/settings/users/{id}/roles', [SettingController::class, 'updateUserRoles']);
     Route::post('/settings/users/{id}/reset-password', [SettingController::class, 'resetUserPassword']);
     Route::post('/settings/school-profile', [SettingController::class, 'updateSchoolProfile']);
-
-    Route::get('/kelas', [KelasController::class, 'index']);
-    Route::post('/kelas', [KelasController::class, 'store']);
-    Route::put('/kelas/{id}', [KelasController::class, 'update']);
-    Route::delete('/kelas/{id}', [KelasController::class, 'destroy']);
-    Route::post('/kelas/{id}/assign-siswa', [KelasController::class, 'assignSiswa']);
     
     Route::get('/mutabaah/settings', [MutabaahController::class, 'getSettings']);
     Route::post('/mutabaah/settings', [MutabaahController::class, 'updateSettings']);
@@ -67,13 +64,17 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/backups/{filename}', [BackupController::class, 'destroy']);
 
     // ----------------------------------------------------
-    // MODULE: DATA SISWA
+    // MODULE: DATA SISWA & MUTABAAH MONITORING
     // ----------------------------------------------------
-    // Hak akses: Admin & Guru (Hanya bisa baca)
-    Route::middleware('role:Admin,Guru')->group(function () {
+    // Hak akses: Admin, Guru & Kepala Sekolah (Hanya bisa baca)
+    Route::middleware('role:Admin,Guru,Kepala Sekolah')->group(function () {
         Route::get('/siswa', [SiswaController::class, 'index']);
         Route::get('/siswa/{id}', [SiswaController::class, 'show']);
         Route::get('/mutabaah/santri-binaan', [MutabaahController::class, 'santriBinaan']);
+    });
+
+    // Hak akses: Admin & Guru (Bisa input mutabaah harian)
+    Route::middleware('role:Admin,Guru')->group(function () {
         Route::post('/mutabaah/harian', [MutabaahController::class, 'storeHarian']);
     });
 
@@ -105,6 +106,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/indikator-mutabaah/{id}', [IndikatorMutabaahController::class, 'update']);
         Route::delete('/indikator-mutabaah/{id}', [IndikatorMutabaahController::class, 'destroy']);
         Route::post('/mutabaah/assign-musyrif', [MutabaahController::class, 'assignMusyrif']);
+
+        // Master Kelas CRUD & Plotting Siswa
+        Route::get('/kelas', [KelasController::class, 'index']);
+        Route::post('/kelas', [KelasController::class, 'store']);
+        Route::put('/kelas/{id}', [KelasController::class, 'update']);
+        Route::delete('/kelas/{id}', [KelasController::class, 'destroy']);
+        Route::post('/kelas/{id}/assign-siswa', [KelasController::class, 'assignSiswa']);
     });
     
 });

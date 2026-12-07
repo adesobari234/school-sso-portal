@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useNotification } from "@/components/NotificationProvider";
 import KopSurat, { SchoolProfile } from "@/components/KopSurat";
+import { buildStudentDocumentTitle, DEFAULT_DOCUMENT_TITLE } from "@/utils/documentTitle";
 
 export default function RaporMutabaahPage() {
   const params = useParams();
@@ -57,6 +58,31 @@ export default function RaporMutabaahPage() {
       .catch(() => {});
   }, []);
 
+  const resolvedTitle = rapor?.siswa
+    ? buildStudentDocumentTitle({
+        documentType: "Rapor Mutabaah",
+        studentName: rapor.siswa.nama_lengkap,
+        className: rapor.siswa.kelas,
+        periodLabel: bulan
+          ? bulan
+          : rapor.periode?.semester && rapor.periode?.tahun_ajaran
+            ? `${rapor.periode.semester} ${rapor.periode.tahun_ajaran}`
+            : undefined,
+      })
+    : DEFAULT_DOCUMENT_TITLE;
+
+  useEffect(() => {
+    document.title = resolvedTitle;
+    return () => {
+      document.title = DEFAULT_DOCUMENT_TITLE;
+    };
+  }, [resolvedTitle]);
+
+  const handlePrint = () => {
+    document.title = resolvedTitle;
+    window.print();
+  };
+
   if (isLoading) {
     return <div className="p-6 text-sm text-slate-500">Menyiapkan lembar rapor santri...</div>;
   }
@@ -65,7 +91,7 @@ export default function RaporMutabaahPage() {
     return (
       <div className="p-6 text-sm text-slate-500">
         Data rapor tidak tersedia.{" "}
-        <button onClick={() => router.back()} className="font-semibold text-blue-600 underline">
+        <button onClick={() => router.back()} className="font-semibold text-brand-600 underline">
           Kembali
         </button>
       </div>
@@ -91,13 +117,13 @@ export default function RaporMutabaahPage() {
               type="month"
               value={bulan}
               onChange={(e) => setBulan(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-brand-500 focus:outline-none"
             />
             {bulan && (
               <button
                 type="button"
                 onClick={() => setBulan("")}
-                className="text-xs font-medium text-blue-600 hover:underline"
+                className="text-xs font-medium text-brand-600 hover:underline"
               >
                 Reset (1 Semester)
               </button>
@@ -107,8 +133,8 @@ export default function RaporMutabaahPage() {
 
         <button
           type="button"
-          onClick={() => window.print()}
-          className="rounded-lg bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
+          onClick={handlePrint}
+          className="rounded-lg bg-brand-600 px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-brand-700"
         >
           Cetak / Simpan PDF
         </button>
@@ -194,13 +220,13 @@ export default function RaporMutabaahPage() {
             </div>
             <div className="border-x border-slate-200">
               <p className="text-xs text-slate-500">Rata-Rata Skor Harian</p>
-              <p className="mt-1 text-lg font-bold text-blue-700 print:text-slate-900">
+              <p className="mt-1 text-lg font-bold text-brand-700 print:text-slate-900">
                 {rapor.ringkasan.rata_rata_skor}%
               </p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Predikat Keseluruhan</p>
-              <p className="mt-1 text-sm font-bold text-emerald-700 print:text-slate-900">
+              <p className="mt-1 text-sm font-bold text-brand-700 print:text-slate-900">
                 {rapor.ringkasan.predikat_akhir}
               </p>
             </div>
@@ -217,9 +243,14 @@ export default function RaporMutabaahPage() {
           </div>
           <div>
             <p>Menyetujui,</p>
-            <p className="font-semibold">Kepala Asrama / Sekolah</p>
+            <p className="font-semibold">Kepala Sekolah</p>
             <div className="h-20"></div>
-            <p className="font-semibold underline">( ........................................ )</p>
+            <p className="font-semibold underline">
+              {rapor.kepala_sekolah?.nama || "( ........................................ )"}
+            </p>
+            {rapor.kepala_sekolah?.nip && (
+              <p className="mt-0.5 text-[11px] text-slate-600">NIP. {rapor.kepala_sekolah.nip}</p>
+            )}
           </div>
           <div>
             <p>Musyrif Pembina,</p>

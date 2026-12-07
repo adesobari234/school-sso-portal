@@ -115,7 +115,7 @@ export default function EditOrangTuaPage() {
           </div>
           <div className="pt-4">
             <button type="submit" disabled={isLoading}
-              className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-70">
+              className="w-full rounded-lg bg-brand-600 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-70">
               {isLoading ? "Menyimpan Perubahan..." : "Update Data"}
             </button>
           </div>

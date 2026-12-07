@@ -140,7 +140,7 @@ class SiswaController extends Controller
     {
         // Validasi menerima array objek: [{orang_tua_id: 1, status_hubungan: 'Ayah'}, ...]
         $request->validate([
-            'relasi' => 'required|array',
+            'relasi' => 'present|array',
             'relasi.*.orang_tua_id' => 'required|exists:orang_tua,id',
             'relasi.*.status_hubungan' => 'required|in:Ayah,Ibu,Wali'
         ]);

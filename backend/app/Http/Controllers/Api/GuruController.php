@@ -45,6 +45,7 @@ class GuruController extends Controller
                 'nip' => $request->nip,
                 'nama_lengkap' => $request->nama_lengkap,
                 'no_hp' => $request->no_hp,
+                'is_musyrif' => $request->boolean('is_musyrif', false),
             ]);
 
             DB::commit();
@@ -72,7 +73,11 @@ class GuruController extends Controller
 
         DB::beginTransaction();
         try {
-            $guru->update($request->only(['nip', 'nama_lengkap', 'no_hp']));
+            $updateData = $request->only(['nip', 'nama_lengkap', 'no_hp']);
+            if ($request->has('is_musyrif')) {
+                $updateData['is_musyrif'] = $request->boolean('is_musyrif');
+            }
+            $guru->update($updateData);
             
             $user = User::find($guru->user_id);
             if($user) $user->update(['name' => $request->nama_lengkap]);

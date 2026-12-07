@@ -65,4 +65,32 @@ class User extends Authenticatable
     {
         return $this->hasOne(OrangTua::class, 'user_id');
     }
+
+    /**
+     * Mengambil identitas Kepala Sekolah aktif dari akun yang memiliki role "Kepala Sekolah".
+     */
+    public static function getKepalaSekolahInfo(bool $includePrivate = false): ?array
+    {
+        $user = static::with('guru:id,user_id,nip,nama_lengkap')
+            ->where('is_active', true)
+            ->whereHas('roles', fn ($q) => $q->where('nama_role', 'Kepala Sekolah'))
+            ->orderBy('id')
+            ->first();
+
+        if (!$user) {
+            return null;
+        }
+
+        $info = [
+            'id' => $user->id,
+            'nama' => $user->guru?->nama_lengkap ?? $user->name,
+            'nip' => $user->guru?->nip ?? null,
+        ];
+
+        if ($includePrivate) {
+            $info['email'] = $user->email;
+        }
+
+        return $info;
+    }
 }

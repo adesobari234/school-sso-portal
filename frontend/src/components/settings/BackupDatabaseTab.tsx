@@ -140,7 +140,7 @@ export default function BackupDatabaseTab() {
           type="button"
           onClick={handleCreateBackup}
           disabled={isCreating}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
         >
           {isCreating ? "Memproses Backup..." : "+ Buat Backup Sekarang"}
         </button>
@@ -184,7 +184,7 @@ export default function BackupDatabaseTab() {
                           type="button"
                           onClick={() => handleDownload(item.filename)}
                           disabled={downloadingFile === item.filename}
-                          className="rounded-md border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-60"
+                          className="rounded-md border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100 disabled:opacity-60"
                         >
                           {downloadingFile === item.filename ? "Mengunduh..." : "Unduh"}
                         </button>

@@ -25,7 +25,7 @@ export default function DetailRekapSiswaPage() {
           </Link>
           <Link
             href={`/mutabaah/rapor/${siswaId}`}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-blue-700"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-xs hover:bg-brand-700"
           >
             Cetak Rapor / PDF
           </Link>

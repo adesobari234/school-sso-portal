@@ -123,7 +123,7 @@ export default function PengaturanMutabaahPage() {
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+            className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700 disabled:opacity-60"
           >
             {isSaving ? "Menyimpan..." : "Simpan Pengaturan"}
           </button>
