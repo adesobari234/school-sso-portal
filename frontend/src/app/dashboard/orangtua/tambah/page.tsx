@@ -44,6 +44,13 @@ export default function TambahOrangTuaPage() {
       if (!response.ok) throw new Error(data.message || "Gagal menambahkan orang tua");
 
       toast.success(data.message || "Data orang tua berhasil ditambahkan.");
+      setFormData({
+        nik: "",
+        nama_lengkap: "",
+        email: "",
+        password: "",
+        no_hp_whatsapp: "",
+      });
       router.push("/dashboard/orangtua");
     } catch (err: any) {
       setError(err.message);

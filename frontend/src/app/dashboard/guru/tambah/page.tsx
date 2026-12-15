@@ -44,6 +44,13 @@ export default function TambahGuruPage() {
       if (!response.ok) throw new Error(data.message || "Gagal menambahkan guru");
 
       toast.success(data.message || "Data guru berhasil ditambahkan.");
+      setFormData({
+        nip: "",
+        nama_lengkap: "",
+        email: "",
+        password: "",
+        no_hp: "",
+      });
       router.push("/dashboard/guru");
     } catch (err: any) {
       setError(err.message);

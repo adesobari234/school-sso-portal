@@ -50,6 +50,14 @@ export default function TambahSiswaPage() {
 
       // Kembali ke halaman tabel jika sukses
       toast.success(data.message || "Data siswa berhasil ditambahkan.");
+      setFormData({
+        email: "",
+        password: "",
+        nisn: "",
+        nama_lengkap: "",
+        angkatan: new Date().getFullYear().toString(),
+        kamar_asrama_id: "",
+      });
       router.push("/dashboard/siswa");
     } catch (err: any) {
       setError(err.message);
